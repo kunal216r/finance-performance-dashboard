@@ -1,0 +1,355 @@
+-- ============================================================================
+-- Northwind Cloud | Power BI measures
+-- Star schema: fact_financials, fact_headcount, kpi_target + dim_* tables
+--
+-- Model prerequisites (see powerbi/model_guide.md):
+--   dim_date[full_date] must be marked as the date table.
+--   dim_date[Month Key] = dim_date[year] * 100 + dim_date[month]
+--   Relationships: dim_date 1->* fact_financials / fact_headcount
+--                  dim_region, dim_segment, dim_account, dim_scenario 1->* fact_financials
+--                  dim_date[Month Key] 1->* kpi_target[month_key]  (optional, single direction)
+--
+-- Conventions:
+--   Money measures are USD. Margin/growth measures are fractions (format 0.0 %).
+--   "Target" measures convert the 0-100 points stored in kpi_target into fractions,
+--   except Rule of 40, which is always expressed in points.
+-- ============================================================================
+
+
+-- ============================================================================
+-- 00 | Base aggregation
+-- ============================================================================
+
+Amount := SUM ( fact_financials[amount] )
+
+Actual Amount :=
+CALCULATE ( [Amount], REMOVEFILTERS ( dim_scenario ), dim_scenario[scenario_id] = "Actual" )
+
+Budget Amount :=
+CALCULATE ( [Amount], REMOVEFILTERS ( dim_scenario ), dim_scenario[scenario_id] = "Budget" )
+
+
+-- ============================================================================
+-- 01 | Income statement (actuals)
+-- ============================================================================
+
+Revenue :=
+CALCULATE ( [Actual Amount], KEEPFILTERS ( dim_account[account_type] = "Revenue" ) )
+
+COGS :=
+CALCULATE ( [Actual Amount], KEEPFILTERS ( dim_account[account_type] = "COGS" ) )
+
+Gross Profit := [Revenue] - [COGS]
+
+Gross Margin % := DIVIDE ( [Gross Profit], [Revenue] )
+
+Operating Expenses :=
+CALCULATE ( [Actual Amount], KEEPFILTERS ( dim_account[account_type] = "Opex" ) )
+
+Total Expenses := [COGS] + [Operating Expenses]
+
+Operating Profit := [Revenue] - [Total Expenses]
+
+Operating Margin % := DIVIDE ( [Operating Profit], [Revenue] )
+
+-- Effective tax rate used in the demo model (22% on positive EBIT).
+Tax Rate := 0.22
+
+Net Profit :=
+IF ( [Operating Profit] > 0, [Operating Profit] * ( 1 - [Tax Rate] ), [Operating Profit] )
+
+Net Margin % := DIVIDE ( [Net Profit], [Revenue] )
+
+Opex Ratio % := DIVIDE ( [Operating Expenses], [Revenue] )
+
+Expense Ratio % := DIVIDE ( [Total Expenses], [Revenue] )
+
+
+-- ============================================================================
+-- 02 | Plan / budget
+-- ============================================================================
+
+Revenue Budget :=
+CALCULATE ( [Budget Amount], KEEPFILTERS ( dim_account[account_type] = "Revenue" ) )
+
+COGS Budget :=
+CALCULATE ( [Budget Amount], KEEPFILTERS ( dim_account[account_type] = "COGS" ) )
+
+Operating Expenses Budget :=
+CALCULATE ( [Budget Amount], KEEPFILTERS ( dim_account[account_type] = "Opex" ) )
+
+Gross Profit Budget := [Revenue Budget] - [COGS Budget]
+
+Operating Profit Budget := [Revenue Budget] - [COGS Budget] - [Operating Expenses Budget]
+
+Net Profit Budget :=
+IF ( [Operating Profit Budget] > 0,
+     [Operating Profit Budget] * ( 1 - [Tax Rate] ),
+     [Operating Profit Budget] )
+
+Gross Margin % Budget := DIVIDE ( [Gross Profit Budget], [Revenue Budget] )
+
+Operating Margin % Budget := DIVIDE ( [Operating Profit Budget], [Revenue Budget] )
+
+Net Margin % Budget := DIVIDE ( [Net Profit Budget], [Revenue Budget] )
+
+
+-- ============================================================================
+-- 03 | Actual vs plan variance
+-- ============================================================================
+
+Revenue Variance := [Revenue] - [Revenue Budget]
+
+Revenue Variance % := DIVIDE ( [Revenue Variance], [Revenue Budget] )
+
+Revenue Attainment % := DIVIDE ( [Revenue], [Revenue Budget] )
+
+Gross Profit Variance := [Gross Profit] - [Gross Profit Budget]
+
+Operating Profit Variance := [Operating Profit] - [Operating Profit Budget]
+
+Operating Profit Variance % := DIVIDE ( [Operating Profit Variance], [Operating Profit Budget] )
+
+-- Positive = spent more than plan (unfavourable for a cost line).
+Opex Variance := [Operating Expenses] - [Operating Expenses Budget]
+
+Opex Variance % := DIVIDE ( [Opex Variance], [Operating Expenses Budget] )
+
+-- Positive = under plan (favourable).
+Opex Under Plan := [Operating Expenses Budget] - [Operating Expenses]
+
+Gross Margin Variance (pts) := ( [Gross Margin %] - [Gross Margin % Budget] ) * 100
+
+Operating Margin Variance (pts) := ( [Operating Margin %] - [Operating Margin % Budget] ) * 100
+
+
+-- ============================================================================
+-- 04 | Time intelligence (requires marked dim_date)
+-- ============================================================================
+
+Revenue LY :=
+CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+Revenue YoY % := DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+
+Revenue MoM % :=
+VAR PriorMonth = CALCULATE ( [Revenue], DATEADD ( dim_date[full_date], -1, MONTH ) )
+RETURN DIVIDE ( [Revenue] - PriorMonth, PriorMonth )
+
+Revenue YTD := TOTALYTD ( [Revenue], dim_date[full_date] )
+
+Revenue QTD := TOTALQTD ( [Revenue], dim_date[full_date] )
+
+Revenue R12M :=
+CALCULATE (
+    [Revenue],
+    DATESINPERIOD ( dim_date[full_date], MAX ( dim_date[full_date] ), -12, MONTH )
+)
+
+Revenue R12M LY :=
+CALCULATE ( [Revenue R12M], DATEADD ( dim_date[full_date], -12, MONTH ) )
+
+Revenue R12M Growth % := DIVIDE ( [Revenue R12M] - [Revenue R12M LY], [Revenue R12M LY] )
+
+Revenue R3M Avg :=
+CALCULATE (
+    AVERAGEX ( VALUES ( dim_date[Month Key] ), [Revenue] ),
+    DATESINPERIOD ( dim_date[full_date], MAX ( dim_date[full_date] ), -3, MONTH )
+)
+
+Gross Margin % LY :=
+CALCULATE ( [Gross Margin %], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+Gross Margin Change (pts) := ( [Gross Margin %] - [Gross Margin % LY] ) * 100
+
+Operating Margin % LY :=
+CALCULATE ( [Operating Margin %], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+Operating Margin Change (pts) := ( [Operating Margin %] - [Operating Margin % LY] ) * 100
+
+Operating Expenses LY :=
+CALCULATE ( [Operating Expenses], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+Operating Expense Growth % := DIVIDE ( [Operating Expenses] - [Operating Expenses LY], [Operating Expenses LY] )
+
+-- Positive = revenue outgrowing cost base (margin expansion).
+Operating Leverage (pts) := ( [Revenue YoY %] - [Operating Expense Growth %] ) * 100
+
+
+-- ============================================================================
+-- 05 | KPIs, targets and status
+-- ============================================================================
+
+Rule of 40 := [Revenue YoY %] * 100 + [Operating Margin %] * 100
+
+ARR :=
+VAR CurrentMonth = MAX ( dim_date[Month Key] )
+RETURN
+    CALCULATE (
+        [Revenue],
+        dim_account[account_id] = "REV_SUB",
+        dim_date[Month Key] = CurrentMonth
+    ) * 12
+
+Headcount Avg :=
+AVERAGEX ( VALUES ( dim_date[Month Key] ), CALCULATE ( SUM ( fact_headcount[headcount] ) ) )
+
+Revenue per Employee := DIVIDE ( [Revenue], [Headcount Avg] )
+
+ARR per Employee := DIVIDE ( [ARR], [Headcount Avg] )
+
+-- Latest month key in the current filter context. Targets are board-approved
+-- monthly values, so we compare against the most recent month in scope.
+Latest Month Key := MAX ( dim_date[Month Key] )
+
+Gross Margin Target :=
+DIVIDE (
+    CALCULATE (
+        MAX ( kpi_target[target_value] ),
+        kpi_target[kpi_code] = "gross_margin_pct",
+        kpi_target[month_key] = [Latest Month Key]
+    ),
+    100
+)
+
+Operating Margin Target :=
+DIVIDE (
+    CALCULATE (
+        MAX ( kpi_target[target_value] ),
+        kpi_target[kpi_code] = "operating_margin_pct",
+        kpi_target[month_key] = [Latest Month Key]
+    ),
+    100
+)
+
+Net Margin Target :=
+DIVIDE (
+    CALCULATE (
+        MAX ( kpi_target[target_value] ),
+        kpi_target[kpi_code] = "net_margin_pct",
+        kpi_target[month_key] = [Latest Month Key]
+    ),
+    100
+)
+
+Opex Ratio Target :=
+DIVIDE (
+    CALCULATE (
+        MAX ( kpi_target[target_value] ),
+        kpi_target[kpi_code] = "opex_ratio_pct",
+        kpi_target[month_key] = [Latest Month Key]
+    ),
+    100
+)
+
+Revenue Growth Target :=
+DIVIDE (
+    CALCULATE (
+        MAX ( kpi_target[target_value] ),
+        kpi_target[kpi_code] = "revenue_growth_yoy_pct",
+        kpi_target[month_key] = [Latest Month Key]
+    ),
+    100
+)
+
+Rule of 40 Target :=
+CALCULATE (
+    MAX ( kpi_target[target_value] ),
+    kpi_target[kpi_code] = "rule_of_40",
+    kpi_target[month_key] = [Latest Month Key]
+)
+
+Gross Margin vs Target (pts) := ( [Gross Margin %] - [Gross Margin Target] ) * 100
+
+Operating Margin vs Target (pts) := ( [Operating Margin %] - [Operating Margin Target] ) * 100
+
+Net Margin vs Target (pts) := ( [Net Margin %] - [Net Margin Target] ) * 100
+
+Opex Ratio vs Target (pts) := ( [Opex Ratio %] - [Opex Ratio Target] ) * 100
+
+Revenue Growth vs Target (pts) := ( [Revenue YoY %] - [Revenue Growth Target] ) * 100
+
+Rule of 40 vs Target (pts) := [Rule of 40] - [Rule of 40 Target]
+
+Gross Margin Status :=
+VAR A = [Gross Margin %]
+VAR T = [Gross Margin Target]
+RETURN SWITCH ( TRUE (), A >= T, "On track", A >= T - 0.01, "At risk", "Off track" )
+
+Operating Margin Status :=
+VAR A = [Operating Margin %]
+VAR T = [Operating Margin Target]
+RETURN SWITCH ( TRUE (), A >= T, "On track", A >= T - 0.01, "At risk", "Off track" )
+
+Net Margin Status :=
+VAR A = [Net Margin %]
+VAR T = [Net Margin Target]
+RETURN SWITCH ( TRUE (), A >= T, "On track", A >= T - 0.01, "At risk", "Off track" )
+
+Opex Ratio Status :=
+VAR A = [Opex Ratio %]
+VAR T = [Opex Ratio Target]
+RETURN SWITCH ( TRUE (), A <= T, "On track", A <= T + 0.01, "At risk", "Off track" )
+
+Revenue Growth Status :=
+VAR A = [Revenue YoY %]
+VAR T = [Revenue Growth Target]
+RETURN SWITCH ( TRUE (), A >= T, "On track", A >= T - 0.02, "At risk", "Off track" )
+
+Rule of 40 Status :=
+VAR A = [Rule of 40]
+VAR T = [Rule of 40 Target]
+RETURN SWITCH ( TRUE (), A >= T, "On track", A >= T - 2, "At risk", "Off track" )
+
+-- Conditional formatting (font / marker colour) for KPI cards.
+Status Colour :=
+SWITCH (
+    TRUE (),
+    [Operating Margin Status] = "On track", "#34D399",
+    [Operating Margin Status] = "At risk",  "#FBBF24",
+    "#FB7185"
+)
+
+KPI Status Icon :=
+SWITCH (
+    [Operating Margin Status],
+    "On track", UNICHAR ( 9650 ),
+    "At risk",  UNICHAR ( 9654 ),
+    UNICHAR ( 9660 )
+)
+
+
+-- ============================================================================
+-- 06 | Mix, ranking and reporting helpers
+-- ============================================================================
+
+Revenue Share % := DIVIDE ( [Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( dim_region ) ) )
+
+Region Revenue Rank :=
+RANKX ( ALL ( dim_region[region_name] ), [Revenue], , DESC, DENSE )
+
+Segment Revenue Rank :=
+RANKX ( ALL ( dim_segment[segment_name] ), [Revenue], , DESC, DENSE )
+
+Account Share of Expenses % :=
+DIVIDE ( [Actual Amount], CALCULATE ( [COGS] + [Operating Expenses], REMOVEFILTERS ( dim_account ) ) )
+
+Expense Growth MoM % :=
+VAR PriorMonth = CALCULATE ( [Total Expenses], DATEADD ( dim_date[full_date], -1, MONTH ) )
+RETURN DIVIDE ( [Total Expenses] - PriorMonth, PriorMonth )
+
+Selected Period Label :=
+VAR MinDate = MIN ( dim_date[full_date] )
+VAR MaxDate = MAX ( dim_date[full_date] )
+RETURN
+    FORMAT ( MinDate, "MMM YYYY" ) & " – " & FORMAT ( MaxDate, "MMM YYYY" )
+
+Report Title := "Financial Performance · " & [Selected Period Label]
+
+-- Optional dynamic narrative for a text box.
+Performance Summary :=
+"Revenue " & FORMAT ( [Revenue], "$#,##0,," ) & "M, " &
+FORMAT ( [Revenue YoY %], "+0.0%;-0.0%" ) & " YoY. " &
+"Operating margin " & FORMAT ( [Operating Margin %], "0.0%" ) &
+" (" & FORMAT ( [Operating Margin vs Target (pts)], "+0.0;-0.0" ) & " pts vs target). " &
+"Rule of 40 at " & FORMAT ( [Rule of 40], "0.0" ) & "."

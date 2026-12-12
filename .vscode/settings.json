@@ -1,0 +1,15 @@
+{
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true
+  },
+  "files.associations": {
+    "*.dax": "plaintext"
+  },
+  "editor.rulers": [100],
+  "search.exclude": {
+    "data/finance.db": true,
+    "web/data/finance.js": true,
+    "sql/02_seed.sql": true
+  }
+}

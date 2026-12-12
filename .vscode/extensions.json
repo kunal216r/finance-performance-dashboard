@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "alexcvzz.vscode-sqlite",
+    "mechatroner.rainbow-csv",
+    "ritwickdey.LiveServer"
+  ]
+}

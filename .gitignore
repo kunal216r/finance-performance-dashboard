@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated SQLite warehouse (rebuild: python scripts/build_db.py)
+data/finance.db
+data/finance.db-journal
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Power BI temp files
+~$*.pbix
+*.pbix~
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

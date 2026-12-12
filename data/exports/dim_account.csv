@@ -1,0 +1,11 @@
+account_id,account_name,account_type,account_group,sort_order
+REV_SUB,Subscription,Revenue,Recurring revenue,1
+REV_SVC,Professional Services,Revenue,Services revenue,2
+REV_LIC,Perpetual Licensing,Revenue,Non-recurring revenue,3
+COGS_CLOUD,Cloud Infrastructure,COGS,Cost of revenue,4
+COGS_SUPPORT,Support Delivery,COGS,Cost of revenue,5
+COGS_PAY,Payment Processing,COGS,Cost of revenue,6
+OPEX_SM,Sales & Marketing,Opex,Operating expense,7
+OPEX_RD,Research & Development,Opex,Operating expense,8
+OPEX_GA,General & Administrative,Opex,Operating expense,9
+OPEX_CS,Customer Success,Opex,Operating expense,10

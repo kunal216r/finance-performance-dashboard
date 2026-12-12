@@ -1,0 +1,74 @@
+-- ============================================================================
+-- Northwind Cloud | Calculated columns for the Power BI model
+-- Create these in the Data view (or via Tabular Editor) before using measures
+-- that reference [Month Key], [KPI Label], etc.
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- dim_date
+-- ----------------------------------------------------------------------------
+dim_date[Month Key] = dim_date[year] * 100 + dim_date[month]
+
+dim_date[Year Month] = FORMAT ( dim_date[full_date], "YYYY-MM" )
+
+dim_date[Month Year] = FORMAT ( dim_date[full_date], "MMM YYYY" )
+
+-- Sort "Month Year" by this column (Column tools > Sort by column).
+dim_date[Month Sort] = dim_date[year] * 100 + dim_date[month]
+
+dim_date[Fiscal Period] = "FY" & dim_date[fiscal_year] & " Q" & dim_date[fiscal_quarter]
+
+dim_date[Month Of Year] = dim_date[month_name]
+
+
+-- ----------------------------------------------------------------------------
+-- dim_account
+-- ----------------------------------------------------------------------------
+dim_account[P&L Bucket] =
+SWITCH (
+    dim_account[account_type],
+    "Revenue", "1 · Revenue",
+    "COGS",    "2 · Cost of revenue",
+    "Opex",    "3 · Operating expense"
+)
+
+dim_account[Account Label] =
+dim_account[account_type] & " | " & dim_account[account_name]
+
+
+-- ----------------------------------------------------------------------------
+-- kpi_target
+-- ----------------------------------------------------------------------------
+kpi_target[KPI Label] =
+SWITCH (
+    kpi_target[kpi_code],
+    "gross_margin_pct",        "Gross margin %",
+    "operating_margin_pct",    "Operating margin %",
+    "net_margin_pct",          "Net margin %",
+    "opex_ratio_pct",          "Opex ratio %",
+    "revenue_growth_yoy_pct",  "Revenue growth YoY %",
+    "rule_of_40",              "Rule of 40",
+    "budget_attainment_pct",   "Budget attainment %",
+    kpi_target[kpi_code]
+)
+
+kpi_target[KPI Order] =
+SWITCH (
+    kpi_target[kpi_code],
+    "revenue_growth_yoy_pct", 1,
+    "gross_margin_pct",       2,
+    "operating_margin_pct",   3,
+    "net_margin_pct",         4,
+    "opex_ratio_pct",         5,
+    "rule_of_40",             6,
+    "budget_attainment_pct",  7,
+    99
+)
+
+
+-- ----------------------------------------------------------------------------
+-- fact_headcount (optional helper)
+-- ----------------------------------------------------------------------------
+fact_headcount[Net Hires] = fact_headcount[new_hires] - fact_headcount[exits]
+
+fact_headcount[Attrition %] = DIVIDE ( fact_headcount[exits], fact_headcount[headcount] )

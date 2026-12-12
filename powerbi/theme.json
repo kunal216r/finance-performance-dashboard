@@ -1,0 +1,168 @@
+{
+  "name": "Northwind Cloud — Midnight",
+  "dataColors": [
+    "#34D399",
+    "#60A5FA",
+    "#A78BFA",
+    "#FBBF24",
+    "#FB7185",
+    "#22D3EE",
+    "#94A3B8",
+    "#F472B6"
+  ],
+  "background": "#070C16",
+  "foreground": "#E9EEFC",
+  "tableAccent": "#34D399",
+  "good": "#34D399",
+  "neutral": "#FBBF24",
+  "bad": "#FB7185",
+  "maximum": "#60A5FA",
+  "minimum": "#A78BFA",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "color": "#E9EEFC"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#BCC9E2"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#8496B8"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#E9EEFC"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#0F1829" } },
+            "transparency": 12
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#26344C" } },
+            "radius": 12
+          }
+        ],
+        "visualHeader": [{ "show": false }],
+        "title": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "#E9EEFC" } },
+            "background": { "solid": { "color": "#0F1829" } },
+            "alignment": "left",
+            "fontSize": 12
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": { "solid": { "color": "#8496B8" } },
+            "gridlineColor": { "solid": { "color": "#1A2539" } },
+            "gridlineStyle": "solid",
+            "showAxisTitle": false
+          }
+        ],
+        "valueAxis": [
+          {
+            "labelColor": { "solid": { "color": "#8496B8" } },
+            "gridlineColor": { "solid": { "color": "#1A2539" } },
+            "gridlineStyle": "solid",
+            "showAxisTitle": false
+          }
+        ],
+        "legend": [
+          {
+            "show": true,
+            "position": "Top",
+            "labelColor": { "solid": { "color": "#BCC9E2" } },
+            "fontSize": 9
+          }
+        ],
+        "labels": [
+          {
+            "color": { "solid": { "color": "#E9EEFC" } },
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#070C16" } },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": { "solid": { "color": "#070C16" } },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#0F1829" } },
+            "transparency": 0
+          }
+        ],
+        "header": [
+          {
+            "fontColor": { "solid": { "color": "#8496B8" } },
+            "background": { "solid": { "color": "#0F1829" } }
+          }
+        ],
+        "items": [
+          {
+            "fontColor": { "solid": { "color": "#E9EEFC" } },
+            "background": { "solid": { "color": "#0F1829" } }
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "grid": [
+          {
+            "gridVertical": false,
+            "gridHorizontal": true,
+            "gridHorizontalColor": { "solid": { "color": "#1A2539" } },
+            "rowPadding": 4
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontColor": { "solid": { "color": "#8496B8" } },
+            "backColor": { "solid": { "color": "#0F1829" } },
+            "fontSize": 9
+          }
+        ],
+        "values": [
+          {
+            "fontColor": { "solid": { "color": "#BCC9E2" } },
+            "backColor": { "solid": { "color": "#0F1829" } },
+            "fontSize": 9
+          }
+        ]
+      }
+    }
+  }
+}

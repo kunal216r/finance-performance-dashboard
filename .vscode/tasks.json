@@ -1,0 +1,53 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generate dataset (Node)",
+      "type": "shell",
+      "command": "node scripts/generate_data.mjs",
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "Build SQLite warehouse",
+      "type": "shell",
+      "command": "python scripts/build_db.py",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "Run analytics queries",
+      "type": "shell",
+      "command": "python scripts/run_queries.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Serve dashboard (port 8765)",
+      "type": "shell",
+      "command": "python -m http.server 8765 --bind 127.0.0.1 --directory web",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Open dashboard in browser",
+      "type": "shell",
+      "command": "Start-Process http://localhost:8765",
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "shared" }
+    },
+    {
+      "label": "Rebuild everything",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Generate dataset (Node)",
+        "Build SQLite warehouse",
+        "Run analytics queries"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
