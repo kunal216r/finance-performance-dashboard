@@ -38,6 +38,7 @@ JavaScript + SVG (no CDNs, no build step)
 
 ```
 finance-performance-dashboard/
+├── .github/workflows/          # GitHub Pages deployment (publishes web/)
 ├── web/                        # dashboard website (open index.html directly)
 │   ├── index.html
 │   ├── assets/
@@ -229,8 +230,10 @@ website payload are committed so the demo works straight after cloning.
 
 The website is fully static. Any of these work:
 
-- **GitHub Pages:** Settings → Pages → Deploy from branch → `main` / root, or
-  move `web/` to `/docs` and select that folder.
+- **GitHub Pages (workflow included):** after the first push, open
+  **Settings → Pages → Source: GitHub Actions**. The workflow in
+  `.github/workflows/deploy-pages.yml` publishes `web/` on every push to
+  `main` and gives you `https://<your-username>.github.io/<repo>/`.
 - **Netlify / Vercel / Cloudflare Pages:** drag the `web/` folder or point the
   project at it; no build command, publish directory `web`.
 - **VS Code Live Server** or `python -m http.server` for local use.
