@@ -1,5 +1,7 @@
 # Northwind Cloud — Financial Performance Dashboard
 
+**Live dashboard:** <https://kunal216r.github.io/finance-performance-dashboard/>
+
 An end-to-end finance analytics demo for a fictional B2B SaaS company:
 a SQL star schema, a Power BI / DAX semantic layer, and a dependency-free
 dashboard website. All three layers are generated from one deterministic
