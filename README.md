@@ -5,6 +5,9 @@ a SQL star schema, a Power BI / DAX semantic layer, and a dependency-free
 dashboard website. All three layers are generated from one deterministic
 dataset, so the numbers agree everywhere.
 
+> First time here? Follow the [complete setup and GitHub guide](docs/setup_and_github_guide.md)
+> for VS Code, SQL, Power BI, publishing and troubleshooting.
+
 ![Dashboard preview](docs/preview.png)
 
 **Stack:** SQL (portable, SQLite/DuckDB/Postgres) · Power BI + DAX · vanilla
