@@ -176,17 +176,24 @@ numbers. Refresh Power BI after regeneration.
 
 ## 7. Upload to GitHub
 
-The folder is already a git repository on branch `main` with commits:
+**Status: already published.** The repo lives at
+<https://github.com/kunal216r/finance-performance-dashboard> and the live
+dashboard is at <https://kunal216r.github.io/finance-performance-dashboard/>.
+`origin` is configured, `main` tracks `origin/main`, and GitHub Pages is set to
+**GitHub Actions**. Steps 1–3 below are kept for reference and for when you
+publish a fresh copy elsewhere.
+
+The folder is a git repository on branch `main` with commits:
 
 ```
 2de4ad2 Add GitHub Pages deployment workflow
 2170751 Northwind Cloud financial performance dashboard
 ```
 
-No remote has been added yet. Check:
+Check the current wiring:
 
 ```powershell
-git remote -v     # prints nothing at the start
+git remote -v     # prints nothing on a fresh copy
 git branch        # * main
 git log --oneline
 git status        # clean working tree
