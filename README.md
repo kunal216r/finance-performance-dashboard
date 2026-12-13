@@ -204,20 +204,29 @@ scripts so it runs anywhere without installing a framework.
 
 ---
 
-## Publish to GitHub
+## Published
 
-The folder is already a git repository with an initial commit. To publish:
+| | |
+| --- | --- |
+| Repository | <https://github.com/kunal216r/finance-performance-dashboard> |
+| Live dashboard | <https://kunal216r.github.io/finance-performance-dashboard/> |
+| Pages build | `.github/workflows/deploy-pages.yml`, source **GitHub Actions** |
+
+To publish a fresh copy elsewhere:
 
 1. Create an **empty** repository on GitHub (no README, no .gitignore):
-   <https://github.com/new> — suggested name `finance-performance-dashboard`.
-2. In VS Code open **Terminal → New Terminal** at the project root and run:
+   <https://github.com/new>.
+2. From the project root:
 
 ```powershell
 git remote add origin https://github.com/<your-username>/finance-performance-dashboard.git
 git push -u origin main
 ```
 
-If you prefer the GitHub CLI (`gh`) instead of the web UI:
+3. Repo → **Settings → Pages → Source: GitHub Actions**. The included workflow
+   publishes `web/` on every push to `main`.
+
+GitHub CLI alternative:
 
 ```powershell
 winget install --id GitHub.cli
@@ -225,26 +234,17 @@ gh auth login
 gh repo create finance-performance-dashboard --public --source . --remote origin --push
 ```
 
-Use `--private` instead of `--public` if the repository should stay closed.
 `data/finance.db` is git-ignored because it is generated; the CSVs and the
 website payload are committed so the demo works straight after cloning.
 
----
+### Hosting the static site anywhere else
 
-## Publishing the dashboard itself
+The website is fully static — no build command, publish directory `web/`:
 
-The website is fully static. Any of these work:
-
-- **GitHub Pages (workflow included):** after the first push, open
-  **Settings → Pages → Source: GitHub Actions**. The workflow in
-  `.github/workflows/deploy-pages.yml` publishes `web/` on every push to
-  `main` and gives you `https://<your-username>.github.io/<repo>/`.
-- **Netlify / Vercel / Cloudflare Pages:** drag the `web/` folder or point the
-  project at it; no build command, publish directory `web`.
+- **Netlify / Vercel / Cloudflare Pages:** point at the repo or drag `web/`.
 - **VS Code Live Server** or `python -m http.server` for local use.
-
-If you host the site in a subfolder, keep `assets/` and `data/` relative — they
-already are.
+- **Any subfolder host:** asset paths are already relative, so `/web/` works at
+  the domain root or under a path prefix.
 
 ---
 
@@ -276,5 +276,5 @@ the full list.
 
 ## License
 
-Demo project for portfolio and learning use. The company, data and results are
-fictional.
+[MIT](LICENSE). The company, data and results are fictional — the project is a
+portfolio and learning demo, not a production finance system.
